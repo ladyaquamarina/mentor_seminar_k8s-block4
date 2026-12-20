@@ -1,0 +1,17 @@
+# Инцидент, часть 1 из 2. Headless Service.
+# В стеке ТРИ поломки. Не читайте файлы до диагностики через kubectl!
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: calc-headless
+  namespace: demo
+
+spec:
+  clusterIP: None
+  selector:
+    app: calc
+  ports:
+    - port: 80
+      targetPort: 5000

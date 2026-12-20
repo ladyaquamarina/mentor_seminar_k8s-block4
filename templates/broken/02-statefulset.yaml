@@ -1,0 +1,42 @@
+# Инцидент, часть 2 из 2. StatefulSet.
+# В стеке ТРИ поломки (заявка / объект / монтирование).
+# Не читайте файл до диагностики через kubectl!
+
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: calc
+  namespace: demo
+
+spec:
+  serviceName: calc-headless
+  replicas: 2
+  selector:
+    matchLabels:
+      app: calc
+  template:
+    metadata:
+      labels:
+        app: calc
+    spec:
+      containers:
+        - name: calc-app
+          image: calc-app:v4
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+          volumeMounts:
+            - name: data
+              mountPath: /data
+
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        storageClassName: standard
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 100Mi
